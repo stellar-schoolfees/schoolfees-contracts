@@ -1,0 +1,22 @@
+# cargo-audit configuration. Advisories that count as vulnerabilities fail CI.
+# Add an ignore only with the reason written here, and remove it as soon as the
+# dependency is patched. These two were added on 2026-12-26 by an automated run
+# and have not been reviewed by the maintainer yet.
+
+[advisories]
+ignore = [
+  # RUSTSEC-2026-0387: timing variability in crypto-bigint 0.5.5.
+  # Path: soroban-sdk 28.0.0 -> soroban-env-host -> k256 -> elliptic-curve 0.13
+  # -> crypto-bigint 0.5. The patched 0.7.6 needs a soroban-sdk upgrade.
+  # `cargo tree --target wasm32v1-none -e normal -i crypto-bigint@0.5.5` prints
+  # "nothing to print": the contract wasm does not link it. It is used by the
+  # host in tests only.
+  "RUSTSEC-2026-0387",
+  # RUSTSEC-2026-0620: scalar multiplication bug in the AVX-512 backend of
+  # curve25519-dalek 4.1.3 and 5.0.0. Path: soroban-sdk 28.0.0 ->
+  # soroban-env-host -> ed25519-dalek / curve25519-dalek. The patched 5.1.0
+  # needs a soroban-sdk upgrade. `cargo tree --target wasm32v1-none -e normal
+  # -i curve25519-dalek@4.1.3` (and @5.0.0) print "nothing to print": the
+  # contract wasm does not link it.
+  "RUSTSEC-2026-0620",
+]
